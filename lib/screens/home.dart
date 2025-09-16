@@ -30,6 +30,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
   Timer? _timer;
   int activeStretch = -1;
   final animationDurationSeconds = 1;
+  final double iconsSize = 40;
 
   @override
   void initState() {
@@ -59,7 +60,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
               color: (editorMode == EditorMode.addInputNode)
                   ? Colors.green
                   : Colors.red,
-              size: 40,
+              size: iconsSize,
             ),
           ),
 
@@ -70,7 +71,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
               color: (editorMode == EditorMode.addPerceptronNode)
                   ? Colors.green
                   : Colors.red,
-              size: 40,
+              size: iconsSize,
             ),
           ),
 
@@ -81,7 +82,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
               color: (editorMode == EditorMode.addOutputNode)
                   ? Colors.green
                   : Colors.red,
-              size: 40,
+              size: iconsSize,
             ),
           ),
 
@@ -92,7 +93,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
               color: (editorMode == EditorMode.addArc)
                   ? Colors.green
                   : Colors.red,
-              size: 40,
+              size: iconsSize,
             ),
           ),
 
@@ -104,7 +105,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
             icon: Icon(
               Icons.run_circle,
               color: (editorMode == EditorMode.run) ? Colors.green : Colors.red,
-              size: 40,
+              size: iconsSize,
             ),
           ),
         ],
