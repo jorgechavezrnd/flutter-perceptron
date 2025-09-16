@@ -21,6 +21,14 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> with TickerProviderStateMixin {
+  void _stopTraining() {
+    setState(() {
+      activeStretch = -1;
+      _controller.stop();
+      _timer?.cancel();
+    });
+  }
+
   EditorMode editorMode = EditorMode.addInputNode;
   List<NodeModel> nodes = [];
   List<ArcModel> arcs = [];
@@ -30,7 +38,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
   Timer? _timer;
   int activeStretch = -1;
   final animationDurationSeconds = 1;
-  final double iconsSize = 40;
+  final double iconsSize = 30;
 
   @override
   void initState() {
@@ -97,17 +105,29 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
             ),
           ),
 
-          IconButton(
-            onPressed: () {
-              _updateMode(EditorMode.run);
-              _startTraining();
-            },
-            icon: Icon(
-              Icons.run_circle,
-              color: (editorMode == EditorMode.run) ? Colors.green : Colors.red,
-              size: iconsSize,
-            ),
-          ),
+          editorMode == EditorMode.run
+              ? IconButton(
+                  onPressed: () {
+                    _updateMode(EditorMode.stop);
+                    _stopTraining();
+                  },
+                  icon: Icon(
+                    Icons.stop_circle,
+                    color: Colors.blue,
+                    size: iconsSize,
+                  ),
+                )
+              : IconButton(
+                  onPressed: () {
+                    _updateMode(EditorMode.run);
+                    _startTraining();
+                  },
+                  icon: Icon(
+                    Icons.play_circle,
+                    color: Colors.blue,
+                    size: iconsSize,
+                  ),
+                ),
         ],
       ),
       body: LayoutBuilder(

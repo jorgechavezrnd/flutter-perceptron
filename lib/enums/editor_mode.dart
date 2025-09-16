@@ -1,1 +1,8 @@
-enum EditorMode { addInputNode, addPerceptronNode, addOutputNode, addArc, run }
+enum EditorMode {
+  addInputNode,
+  addPerceptronNode,
+  addOutputNode,
+  addArc,
+  run,
+  stop,
+}
