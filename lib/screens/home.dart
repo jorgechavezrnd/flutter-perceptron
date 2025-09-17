@@ -248,6 +248,38 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
           );
         },
       ),
+      bottomNavigationBar: Container(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            Expanded(
+              child: ElevatedButton.icon(
+                onPressed: _cleanAll,
+                icon: const Icon(Icons.clear_all),
+                label: const Text('Clean All'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.red,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: ElevatedButton.icon(
+                onPressed: _testPerceptron,
+                icon: const Icon(Icons.quiz),
+                label: const Text('Test Perceptron'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.orange,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -538,6 +570,162 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
     return CustomPaint(
       size: Size(300, 250),
       painter: GraphPainter(x1: x1, pointX1: pointX1, x2: x2, pointX2: pointX2),
+    );
+  }
+
+  void _cleanAll() {
+    setState(() {
+      nodes.clear();
+      arcs.clear();
+      stretches.clear();
+      startNodeIndex = -1;
+      activeStretch = -1;
+      _controller.stop();
+      _timer?.cancel();
+      editorMode = EditorMode.addInputNode;
+    });
+  }
+
+  void _testPerceptron() {
+    // Check if we have the minimum required setup
+    if (nodes.isEmpty || arcs.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please create nodes and arcs first'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    if (learningRate == -1 || threshold == -1) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please set Learning Rate and Threshold first'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    // Show test dialog
+    _showTestDialog();
+  }
+
+  void _showTestDialog() {
+    final TextEditingController input1Controller = TextEditingController();
+    final TextEditingController input2Controller = TextEditingController();
+
+    showDialog<void>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Test Perceptron'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: input1Controller,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Input 1 (0 or 1)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: input2Controller,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Input 2 (0 or 1)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () {
+                int? input1 = int.tryParse(input1Controller.text);
+                int? input2 = int.tryParse(input2Controller.text);
+
+                if (input1 == null ||
+                    input2 == null ||
+                    (input1 != 0 && input1 != 1) ||
+                    (input2 != 0 && input2 != 1)) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Please enter valid inputs (0 or 1)'),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                  return;
+                }
+
+                Navigator.of(context).pop();
+                _runTest(input1, input2);
+              },
+              child: const Text('Test'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _runTest(int input1, int input2) {
+    if (arcs.length < 2) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Need at least 2 arcs to test'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    List<double> inputs = [input1.toDouble(), input2.toDouble()];
+    List<double> weights = [arcs[0].weight, arcs[1].weight];
+
+    int result = salida(inputs, weights, threshold);
+
+    // Update visual representation
+    setState(() {
+      if (nodes.length > 1) {
+        nodes[0].value = input1;
+        nodes[1].value = input2;
+      }
+      if (nodes.length > 3) {
+        nodes[3].value = result; // Output node
+      }
+    });
+
+    // Show result dialog
+    showDialog<void>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Test Result'),
+          content: Text(
+            'Input: [$input1, $input2]\nOutput: $result\n\nWeights: [${weights[0].toStringAsFixed(3)}, ${weights[1].toStringAsFixed(3)}]\nThreshold: ${threshold.toStringAsFixed(3)}',
+            style: const TextStyle(fontFamily: 'monospace'),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Text('OK'),
+            ),
+          ],
+        );
+      },
     );
   }
 }
