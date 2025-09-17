@@ -630,78 +630,6 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
       return;
     }
 
-    // Show test dialog
-    _showTestDialog();
-  }
-
-  void _showTestDialog() {
-    final TextEditingController input1Controller = TextEditingController();
-    final TextEditingController input2Controller = TextEditingController();
-
-    showDialog<void>(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Probar Perceptrón'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: input1Controller,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Entrada 1 (0 o 1)',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: input2Controller,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Entrada 2 (0 o 1)',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-              child: const Text('Cancelar'),
-            ),
-            TextButton(
-              onPressed: () {
-                int? input1 = int.tryParse(input1Controller.text);
-                int? input2 = int.tryParse(input2Controller.text);
-
-                if (input1 == null ||
-                    input2 == null ||
-                    (input1 != 0 && input1 != 1) ||
-                    (input2 != 0 && input2 != 1)) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Ingresa Entradas Válidas (0 o 1)'),
-                      backgroundColor: Colors.red,
-                    ),
-                  );
-                  return;
-                }
-
-                Navigator.of(context).pop();
-                _runTest(input1, input2);
-              },
-              child: const Text('Probar'),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  void _runTest(int input1, int input2) {
     if (arcs.length < 2) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -712,40 +640,116 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
       return;
     }
 
-    List<double> inputs = [input1.toDouble(), input2.toDouble()];
-    List<double> weights = [arcs[0].weight, arcs[1].weight];
+    // Show test dialog
+    _showTestDialog();
+  }
 
-    int result = salida(inputs, weights, threshold);
+  void _showTestDialog() {
+    final TextEditingController input1Controller = TextEditingController();
+    final TextEditingController input2Controller = TextEditingController();
+    final TextEditingController resultController = TextEditingController();
 
-    // Update visual representation
-    setState(() {
-      if (nodes.length > 1) {
-        nodes[0].value = input1;
-        nodes[1].value = input2;
-      }
-      if (nodes.length > 3) {
-        nodes[3].value = result; // Output node
-      }
-    });
+    // Make the result field read-only
+    resultController.text = '';
 
-    // Show result dialog
     showDialog<void>(
       context: context,
       builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Resultado'),
-          content: Text(
-            'Entradas: [$input1, $input2]\nSalida: $result\n\nPesos: [${weights[0].toStringAsFixed(3)}, ${weights[1].toStringAsFixed(3)}]\nUmbral: ${threshold.toStringAsFixed(3)}',
-            style: const TextStyle(fontFamily: 'monospace'),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-              child: const Text('OK'),
-            ),
-          ],
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Text('Probar Perceptrón'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: input1Controller,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Entrada 1 (0 o 1)',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: input2Controller,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Entrada 2 (0 o 1)',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: resultController,
+                    readOnly: true,
+                    textAlign: TextAlign.center,
+                    decoration: const InputDecoration(
+                      border: OutlineInputBorder(),
+                      fillColor: Colors.grey,
+                      filled: true,
+                    ),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: const Text('Cancelar'),
+                ),
+                TextButton(
+                  onPressed: () {
+                    int? input1 = int.tryParse(input1Controller.text);
+                    int? input2 = int.tryParse(input2Controller.text);
+
+                    if (input1 == null ||
+                        input2 == null ||
+                        (input1 != 0 && input1 != 1) ||
+                        (input2 != 0 && input2 != 1)) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Ingresa Entradas Válidas (0 o 1)'),
+                          backgroundColor: Colors.red,
+                        ),
+                      );
+                      return;
+                    }
+
+                    // Calculate result
+                    List<double> inputs = [
+                      input1.toDouble(),
+                      input2.toDouble(),
+                    ];
+                    List<double> weights = [arcs[0].weight, arcs[1].weight];
+                    int result = salida(inputs, weights, threshold);
+
+                    // Update the result field
+                    setDialogState(() {
+                      resultController.text = result.toString();
+                    });
+
+                    // Update visual representation
+                    setState(() {
+                      if (nodes.length > 1) {
+                        nodes[0].value = input1;
+                        nodes[1].value = input2;
+                      }
+                      if (nodes.length > 3) {
+                        nodes[3].value = result; // Output node
+                      }
+                    });
+                  },
+                  child: const Text('Probar'),
+                ),
+              ],
+            );
+          },
         );
       },
     );
