@@ -124,7 +124,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                       Expanded(
                         child: TextField(
                           decoration: const InputDecoration(
-                            labelText: 'Learning Rate',
+                            labelText: 'Índice Ap.',
                             border: OutlineInputBorder(),
                           ),
                           keyboardType: TextInputType.numberWithOptions(
@@ -142,7 +142,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                       Expanded(
                         child: TextField(
                           decoration: const InputDecoration(
-                            labelText: 'Threshold',
+                            labelText: 'Umbral',
                             border: OutlineInputBorder(),
                           ),
                           keyboardType: TextInputType.numberWithOptions(
@@ -160,7 +160,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                         child: DropdownButtonFormField<PerceptronType>(
                           initialValue: perceptronType,
                           decoration: const InputDecoration(
-                            labelText: 'Perceptron Type',
+                            labelText: 'Tipo',
                             border: OutlineInputBorder(),
                           ),
                           items: PerceptronType.values
@@ -248,7 +248,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
               child: ElevatedButton.icon(
                 onPressed: _cleanAll,
                 icon: const Icon(Icons.clear_all),
-                label: const Text('Clean All'),
+                label: const Text('Limpiar'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.red,
                   foregroundColor: Colors.white,
@@ -261,7 +261,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
               child: ElevatedButton.icon(
                 onPressed: _testPerceptron,
                 icon: const Icon(Icons.quiz),
-                label: const Text('Test Perceptron'),
+                label: const Text('Probar Perceptrón'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.orange,
                   foregroundColor: Colors.white,
@@ -338,18 +338,18 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
       builder: (BuildContext context) {
         final TextEditingController controller = TextEditingController();
         return AlertDialog(
-          title: const Text('Enter Arc Weight'),
+          title: const Text('Ingresa el Peso'),
           content: TextField(
             controller: controller,
             keyboardType: TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(hintText: 'Weight'),
+            decoration: const InputDecoration(hintText: 'Peso'),
           ),
           actions: [
             TextButton(
               onPressed: () {
                 Navigator.of(context).pop();
               },
-              child: const Text('Cancel'),
+              child: const Text('Cancelar'),
             ),
             TextButton(
               onPressed: () {
@@ -396,7 +396,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
     if (nodes.isEmpty || arcs.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please create nodes and arcs first'),
+          content: Text('Crea Nodos y Arcos'),
           backgroundColor: Colors.red,
         ),
       );
@@ -407,7 +407,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
     if (learningRate == -1 || threshold == -1) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please set Learning Rate and Threshold first'),
+          content: Text('Asigna un Índice de Aprendizaje y Umbral'),
           backgroundColor: Colors.red,
         ),
       );
@@ -562,7 +562,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
   Widget buildTrainingText() {
     return Center(
       child: Text(
-        editorMode == EditorMode.run ? 'Training' : '',
+        editorMode == EditorMode.run ? 'Entrenando' : '',
         style: TextStyle(
           color: Colors.blue,
           fontSize: 20,
@@ -613,7 +613,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
     if (nodes.isEmpty || arcs.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please create nodes and arcs first'),
+          content: Text('Crea Nodos y Arcos'),
           backgroundColor: Colors.red,
         ),
       );
@@ -623,7 +623,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
     if (learningRate == -1 || threshold == -1) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please set Learning Rate and Threshold first'),
+          content: Text('Asigna un Índice de Aprendizaje y Umbral'),
           backgroundColor: Colors.red,
         ),
       );
@@ -642,7 +642,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('Test Perceptron'),
+          title: const Text('Probar Perceptrón'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -650,7 +650,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                 controller: input1Controller,
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(
-                  labelText: 'Input 1 (0 or 1)',
+                  labelText: 'Entrada 1 (0 o 1)',
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -659,7 +659,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                 controller: input2Controller,
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(
-                  labelText: 'Input 2 (0 or 1)',
+                  labelText: 'Entrada 2 (0 o 1)',
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -670,7 +670,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
               onPressed: () {
                 Navigator.of(context).pop();
               },
-              child: const Text('Cancel'),
+              child: const Text('Cancelar'),
             ),
             TextButton(
               onPressed: () {
@@ -683,7 +683,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                     (input2 != 0 && input2 != 1)) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text('Please enter valid inputs (0 or 1)'),
+                      content: Text('Ingresa Entradas Válidas (0 o 1)'),
                       backgroundColor: Colors.red,
                     ),
                   );
@@ -693,7 +693,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                 Navigator.of(context).pop();
                 _runTest(input1, input2);
               },
-              child: const Text('Test'),
+              child: const Text('Probar'),
             ),
           ],
         );
@@ -705,7 +705,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
     if (arcs.length < 2) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Need at least 2 arcs to test'),
+          content: Text('Se necesitan al menos 2 arcos para probar'),
           backgroundColor: Colors.red,
         ),
       );
@@ -733,9 +733,9 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('Test Result'),
+          title: const Text('Resultado'),
           content: Text(
-            'Input: [$input1, $input2]\nOutput: $result\n\nWeights: [${weights[0].toStringAsFixed(3)}, ${weights[1].toStringAsFixed(3)}]\nThreshold: ${threshold.toStringAsFixed(3)}',
+            'Entradas: [$input1, $input2]\nSalida: $result\n\nPesos: [${weights[0].toStringAsFixed(3)}, ${weights[1].toStringAsFixed(3)}]\nUmbral: ${threshold.toStringAsFixed(3)}',
             style: const TextStyle(fontFamily: 'monospace'),
           ),
           actions: [
