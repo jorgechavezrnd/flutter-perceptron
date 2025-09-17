@@ -23,14 +23,6 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> with TickerProviderStateMixin {
-  void _stopTraining() {
-    setState(() {
-      activeStretch = -1;
-      _controller.stop();
-      _timer?.cancel();
-    });
-  }
-
   EditorMode editorMode = EditorMode.addInputNode;
   List<NodeModel> nodes = [];
   List<ArcModel> arcs = [];
@@ -392,7 +384,37 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
     });
   }
 
+  void _stopTraining() {
+    setState(() {
+      activeStretch = -1;
+      _controller.stop();
+      _timer?.cancel();
+    });
+  }
+
   void _startTraining() {
+    if (nodes.isEmpty || arcs.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please create nodes and arcs first'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      _updateMode(EditorMode.stop);
+      return;
+    }
+
+    if (learningRate == -1 || threshold == -1) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please set Learning Rate and Threshold first'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      _updateMode(EditorMode.stop);
+      return;
+    }
+
     Map<List<int>, int> datosEntOr = {
       [0, 0]: 0,
       [0, 1]: 1,
