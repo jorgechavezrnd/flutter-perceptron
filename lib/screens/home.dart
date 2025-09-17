@@ -37,8 +37,10 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
   late AnimationController _controller;
   Timer? _timer;
   int activeStretch = -1;
-  final animationDurationSeconds = 1;
+  final animationDurationSeconds = 2;
   final double iconsSize = 30;
+  double learningRate = -1; // 0.2
+  double threshold = -1; // 0.4
 
   @override
   void initState() {
@@ -71,7 +73,6 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
               size: iconsSize,
             ),
           ),
-
           IconButton(
             onPressed: () => _updateMode(EditorMode.addPerceptronNode),
             icon: Icon(
@@ -82,7 +83,6 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
               size: iconsSize,
             ),
           ),
-
           IconButton(
             onPressed: () => _updateMode(EditorMode.addOutputNode),
             icon: Icon(
@@ -93,7 +93,6 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
               size: iconsSize,
             ),
           ),
-
           IconButton(
             onPressed: () => _updateMode(EditorMode.addArc),
             icon: Icon(
@@ -104,7 +103,6 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
               size: iconsSize,
             ),
           ),
-
           editorMode == EditorMode.run
               ? IconButton(
                   onPressed: () {
@@ -141,86 +139,101 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
           final double radius = shortTest * 0.07;
 
           return SizedBox.expand(
-            child: Stack(
+            child: Column(
               children: [
-                CustomPaint(painter: ArcsPainter(arcs)),
-                CustomPaint(painter: NodesPainter(nodes)),
-                CustomPaint(
-                  painter: StretchesPainter(
-                    stretches,
-                    _controller.value,
-                    activeStretch,
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          decoration: const InputDecoration(
+                            labelText: 'Learning Rate',
+                            border: OutlineInputBorder(),
+                          ),
+                          keyboardType: TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          onChanged: (value) {
+                            setState(() {
+                              learningRate =
+                                  double.tryParse(value) ?? learningRate;
+                            });
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: TextField(
+                          decoration: const InputDecoration(
+                            labelText: 'Threshold',
+                            border: OutlineInputBorder(),
+                          ),
+                          keyboardType: TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          onChanged: (value) {
+                            setState(() {
+                              threshold = double.tryParse(value) ?? threshold;
+                            });
+                          },
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                GestureDetector(
-                  onPanDown: (details) {
-                    if (editorMode == EditorMode.addInputNode) {
-                      showDialog<int>(
-                        context: context,
-                        builder: (BuildContext context) {
-                          final TextEditingController controller =
-                              TextEditingController();
-                          return AlertDialog(
-                            title: const Text('Enter Node Value'),
-                            content: TextField(
-                              controller: controller,
-                              keyboardType: TextInputType.number,
-                              decoration: const InputDecoration(
-                                hintText: 'Value',
-                              ),
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () {
-                                  Navigator.of(context).pop();
-                                },
-                                child: const Text('Cancel'),
-                              ),
-                              TextButton(
-                                onPressed: () {
-                                  int value =
-                                      int.tryParse(controller.text) ?? 0;
-                                  Navigator.of(context).pop(value);
-                                },
-                                child: const Text('OK'),
-                              ),
-                            ],
-                          );
+                Expanded(
+                  child: Stack(
+                    children: [
+                      CustomPaint(painter: ArcsPainter(arcs)),
+                      CustomPaint(painter: NodesPainter(nodes)),
+                      CustomPaint(
+                        painter: StretchesPainter(
+                          stretches,
+                          _controller.value,
+                          activeStretch,
+                        ),
+                      ),
+                      GestureDetector(
+                        onPanDown: (details) {
+                          if (editorMode == EditorMode.addInputNode) {
+                            _addNode(
+                              details.localPosition.dx,
+                              details.localPosition.dy,
+                              radius,
+                              -1,
+                              NodeType.input,
+                            );
+                          } else if (editorMode ==
+                              EditorMode.addPerceptronNode) {
+                            _addNode(
+                              details.localPosition.dx,
+                              details.localPosition.dy,
+                              radius,
+                              -1,
+                              NodeType.perceptron,
+                            );
+                          } else if (editorMode == EditorMode.addOutputNode) {
+                            _addNode(
+                              details.localPosition.dx,
+                              details.localPosition.dy,
+                              radius,
+                              -1,
+                              NodeType.output,
+                            );
+                          } else if (editorMode == EditorMode.addArc) {
+                            _processAddArc(
+                              details.localPosition.dx,
+                              details.localPosition.dy,
+                            );
+                          }
                         },
-                      ).then((value) {
-                        if (value != null) {
-                          _addNode(
-                            details.localPosition.dx,
-                            details.localPosition.dy,
-                            radius,
-                            value,
-                            NodeType.input,
-                          );
-                        }
-                      });
-                    } else if (editorMode == EditorMode.addPerceptronNode) {
-                      _addNode(
-                        details.localPosition.dx,
-                        details.localPosition.dy,
-                        radius,
-                        -1,
-                        NodeType.perceptron,
-                      );
-                    } else if (editorMode == EditorMode.addOutputNode) {
-                      _addNode(
-                        details.localPosition.dx,
-                        details.localPosition.dy,
-                        radius,
-                        -1,
-                        NodeType.output,
-                      );
-                    } else if (editorMode == EditorMode.addArc) {
-                      _processAddArc(
-                        details.localPosition.dx,
-                        details.localPosition.dy,
-                      );
-                    }
-                  },
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -339,9 +352,66 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
     });
   }
 
-  void _startTraining() {
-    _controller.repeat();
+  void _startTraining() async {
+    Map<List<int>, int> datosEnt = {
+      [0, 0]: 0,
+      [0, 1]: 1,
+      [1, 0]: 1,
+      [1, 1]: 1,
+    };
+    List<double> pesos = [arcs[0].weight, arcs[1].weight];
+    double t = threshold;
+    double l = learningRate;
 
+    bool errores = true;
+
+    while (errores) {
+      errores = false;
+      // entrenar perceptron
+      for (var entry in datosEnt.entries) {
+        List<int> k = entry.key;
+        int y = entry.value;
+        int z = salida(k.map((e) => e.toDouble()).toList(), pesos, t);
+
+        await _startAnimation(k[0], k[1], pesos[0], pesos[1], z);
+
+        if (z != y) {
+          errores = true;
+          // error
+          int e = y - z;
+          // calcular ajustes
+          double deltaT = -(l * e);
+          t += deltaT;
+          for (int i = 0; i < k.length; i++) {
+            double deltaW = l * e * k[i];
+            pesos[i] += deltaW;
+          }
+        }
+      }
+    }
+
+    print('Traning Finished!!!');
+    _stopTraining();
+    _updateMode(EditorMode.stop);
+  }
+
+  Future<void> _startAnimation(
+    int x1,
+    int x2,
+    double w1,
+    double w2,
+    int z,
+  ) async {
+    // SET INPUT VALUES
+    nodes[0].value = x1;
+    nodes[1].value = x2;
+    // SET WEIGHTS
+    arcs[0].weight = w1;
+    arcs[1].weight = w2;
+
+    _controller.repeat();
+    List<int> stretchSequence = [];
+    final completer = Completer<void>();
     _timer = Timer.periodic(Duration(seconds: animationDurationSeconds), (
       timer,
     ) {
@@ -351,11 +421,40 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
           StretchModel maxStretch = stretches.reduce(
             (a, b) => a.stretch > b.stretch ? a : b,
           );
-
           activeStretch = (activeStretch + 1) % (maxStretch.stretch + 1);
+
+          if (activeStretch == 2) {
+            nodes[3].value = z;
+          }
+
+          stretchSequence.add(activeStretch);
+          if (stretchSequence.length > 4) {
+            stretchSequence.removeAt(0);
+          }
+
+          // Check for the sequence [0, 1, 2, 0]
+          if (stretchSequence.length == 4 &&
+              stretchSequence[0] == 0 &&
+              stretchSequence[1] == 1 &&
+              stretchSequence[2] == 2 &&
+              stretchSequence[3] == 0) {
+            _stopTraining();
+            nodes[3].value = -1;
+            if (!completer.isCompleted) completer.complete();
+            return;
+          }
         }
         _controller.repeat();
       });
     });
+    await completer.future;
+  }
+
+  int salida(List<double> k, List<double> pesos, double t) {
+    double z = -t;
+    for (int i = 0; i < k.length; i++) {
+      z += k[i] * pesos[i];
+    }
+    return z >= 0 ? 1 : 0;
   }
 }

@@ -15,7 +15,7 @@ class NodesPainter extends CustomPainter {
       canvas.drawCircle(Offset(node.x, node.y), node.radius, paint);
       // Draw the value in the center of the circle
       final textSpan = TextSpan(
-        text: node.type == NodeType.input ? node.value.toString() : '',
+        text: node.value > -1 ? node.value.toString() : '',
         style: TextStyle(
           color: Colors.black,
           fontSize: node.radius * 0.8,
