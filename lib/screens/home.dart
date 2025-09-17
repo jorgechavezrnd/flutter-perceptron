@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:perceptron_and_or/enums/editor_mode.dart';
 import 'package:perceptron_and_or/enums/node_type.dart';
+import 'package:perceptron_and_or/enums/perceptron_type.dart';
 import 'package:perceptron_and_or/figures/arcs_painter.dart';
 import 'package:perceptron_and_or/figures/graph_painter.dart';
 import 'package:perceptron_and_or/figures/nodes_painter.dart';
@@ -42,6 +43,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
   final double iconsSize = 30;
   double learningRate = -1; // 0.2
   double threshold = -1; // 0.4
+  PerceptronType perceptronType = PerceptronType.or;
 
   @override
   void initState() {
@@ -104,29 +106,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
               size: iconsSize,
             ),
           ),
-          editorMode == EditorMode.run
-              ? IconButton(
-                  onPressed: () {
-                    _updateMode(EditorMode.stop);
-                    _stopTraining();
-                  },
-                  icon: Icon(
-                    Icons.stop_circle,
-                    color: Colors.blue,
-                    size: iconsSize,
-                  ),
-                )
-              : IconButton(
-                  onPressed: () {
-                    _updateMode(EditorMode.run);
-                    _startTraining();
-                  },
-                  icon: Icon(
-                    Icons.play_circle,
-                    color: Colors.blue,
-                    size: iconsSize,
-                  ),
-                ),
+          buildStartStopButton(),
         ],
       ),
       body: LayoutBuilder(
@@ -180,6 +160,31 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                             setState(() {
                               threshold = double.tryParse(value) ?? threshold;
                             });
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: DropdownButtonFormField<PerceptronType>(
+                          initialValue: perceptronType,
+                          decoration: const InputDecoration(
+                            labelText: 'Perceptron Type',
+                            border: OutlineInputBorder(),
+                          ),
+                          items: PerceptronType.values
+                              .map(
+                                (type) => DropdownMenuItem(
+                                  value: type,
+                                  child: Text(type.name.toUpperCase()),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: (type) {
+                            if (type != null) {
+                              setState(() {
+                                perceptronType = type;
+                              });
+                            }
                           },
                         ),
                       ),
@@ -464,6 +469,24 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
       z += k[i] * pesos[i];
     }
     return z >= 0 ? 1 : 0;
+  }
+
+  Widget buildStartStopButton() {
+    return editorMode == EditorMode.run
+        ? IconButton(
+            onPressed: () {
+              _updateMode(EditorMode.stop);
+              _stopTraining();
+            },
+            icon: Icon(Icons.stop_circle, color: Colors.blue, size: iconsSize),
+          )
+        : IconButton(
+            onPressed: () {
+              _updateMode(EditorMode.run);
+              _startTraining();
+            },
+            icon: Icon(Icons.play_circle, color: Colors.blue, size: iconsSize),
+          );
   }
 
   Widget buildTrainingText() {

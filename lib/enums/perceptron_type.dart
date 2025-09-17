@@ -1,0 +1,1 @@
+enum PerceptronType { or, and }
