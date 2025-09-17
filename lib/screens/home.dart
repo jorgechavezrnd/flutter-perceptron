@@ -481,6 +481,8 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
       }
     }
 
+    threshold = t;
+
     _stopTraining();
     _updateMode(EditorMode.stop);
   }
@@ -759,7 +761,12 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
   void _showTestDialog() {
     final TextEditingController input1Controller = TextEditingController();
     final TextEditingController input2Controller = TextEditingController();
+    final TextEditingController thresholdDisplayController =
+        TextEditingController();
     final TextEditingController resultController = TextEditingController();
+
+    // Set the threshold display value
+    thresholdDisplayController.text = threshold.toString();
 
     // Make the result field read-only
     resultController.text = '';
@@ -789,6 +796,21 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                     decoration: const InputDecoration(
                       labelText: 'Entrada 2 (0 o 1)',
                       border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: thresholdDisplayController,
+                    readOnly: true,
+                    textAlign: TextAlign.center,
+                    decoration: const InputDecoration(
+                      labelText: 'Umbral',
+                      border: OutlineInputBorder(),
+                      filled: true,
+                    ),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
                     ),
                   ),
                   const SizedBox(height: 16),
