@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:perceptron_and_or/enums/node_type.dart';
 import 'package:perceptron_and_or/models/node_model.dart';
 
 class NodesPainter extends CustomPainter {
