@@ -35,7 +35,7 @@ class ArcsPainter extends CustomPainter {
       final labelX = midX + perpX * separation;
       final labelY = midY + perpY * separation;
       final textSpan = TextSpan(
-        text: _isFromInputToPerceptron(arc) ? arc.weight.toString() : '',
+        text: _isFromInputToPerceptron(arc) ? formatNumber(arc.weight) : '',
         style: TextStyle(
           color: Colors.blue,
           fontSize: 16,
@@ -60,6 +60,11 @@ class ArcsPainter extends CustomPainter {
     return arc.start.type == NodeType.input &&
         arc.end.type == NodeType.perceptron;
   }
+
+  String formatNumber(double number) => number.toString().substring(
+    0,
+    number.toString().length >= 5 ? 5 : number.toString().length,
+  );
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) {

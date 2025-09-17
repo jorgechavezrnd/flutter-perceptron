@@ -87,7 +87,7 @@ class GraphPainter extends CustomPainter {
       paint,
     );
     textPainter.text = TextSpan(
-      text: pointX1.toString(),
+      text: formatNumber(pointX1),
       style: TextStyle(color: Colors.black, fontSize: 12),
     );
     textPainter.layout();
@@ -120,7 +120,7 @@ class GraphPainter extends CustomPainter {
       paint,
     );
     textPainter.text = TextSpan(
-      text: pointX2.toString(),
+      text: formatNumber(pointX2),
       style: TextStyle(color: Colors.black, fontSize: 12),
     );
     textPainter.layout();
@@ -190,6 +190,11 @@ class GraphPainter extends CustomPainter {
       paint,
     );
   }
+
+  String formatNumber(double number) => number.toString().substring(
+    0,
+    number.toString().length >= 4 ? 4 : number.toString().length,
+  );
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => true;

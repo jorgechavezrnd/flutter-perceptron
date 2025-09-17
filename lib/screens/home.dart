@@ -64,7 +64,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
     return Scaffold(
       backgroundColor: Colors.teal.shade50,
       appBar: AppBar(
-        title: const Text('Perceptron'),
+        title: const Text('R.N.'),
         actions: [
           IconButton(
             onPressed: () => _updateMode(EditorMode.addInputNode),
@@ -360,13 +360,29 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
     });
   }
 
-  void _startTraining() async {
-    Map<List<int>, int> datosEnt = {
+  void _startTraining() {
+    Map<List<int>, int> datosEntOr = {
       [0, 0]: 0,
       [0, 1]: 1,
       [1, 0]: 1,
       [1, 1]: 1,
     };
+
+    Map<List<int>, int> datosEntAnd = {
+      [0, 0]: 0,
+      [0, 1]: 0,
+      [1, 0]: 0,
+      [1, 1]: 1,
+    };
+
+    final datosEnt = perceptronType == PerceptronType.or
+        ? datosEntOr
+        : datosEntAnd;
+
+    _train(datosEnt);
+  }
+
+  void _train(Map<List<int>, int> datosEnt) async {
     List<double> pesos = [arcs[0].weight, arcs[1].weight];
     double t = threshold;
     double l = learningRate;
