@@ -37,7 +37,7 @@ class ArcsPainter extends CustomPainter {
       final textSpan = TextSpan(
         text: _isFromInputToPerceptron(arc) ? formatNumber(arc.weight) : '',
         style: TextStyle(
-          color: Colors.blue,
+          color: Colors.black,
           fontSize: 16,
           fontWeight: FontWeight.bold,
         ),

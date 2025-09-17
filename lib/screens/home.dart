@@ -31,7 +31,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
   late AnimationController _controller;
   Timer? _timer;
   int activeStretch = -1;
-  final animationDurationMilliseconds = 1000;
+  int animationDurationMilliseconds = 1000;
   final double iconsSize = 30;
   double learningRate = -1; // 0.2
   double threshold = -1; // 0.4
@@ -256,12 +256,25 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                 ),
               ),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: 8),
+            Expanded(
+              child: ElevatedButton.icon(
+                onPressed: _setAnimationDuration,
+                icon: const Icon(Icons.speed),
+                label: const Text('Velocidad'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.purple,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
             Expanded(
               child: ElevatedButton.icon(
                 onPressed: _testPerceptron,
                 icon: const Icon(Icons.quiz),
-                label: const Text('Probar Perceptrón'),
+                label: const Text('Probar'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.orange,
                   foregroundColor: Colors.white,
@@ -284,8 +297,8 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
   void _addNode(double x, double y, double radius, int value, NodeType type) {
     Color color = switch (type) {
       NodeType.input => Colors.purple,
-      NodeType.perceptron => Colors.green,
-      NodeType.output => Colors.blue,
+      NodeType.perceptron => Colors.blue,
+      NodeType.output => Colors.green,
     };
 
     setState(() {
@@ -521,7 +534,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                 stretchSequence[3] == 0) {
               _stopTraining();
               nodes[3].value = -1;
-              nodes[3].color = Colors.blue;
+              nodes[3].color = Colors.green;
               if (!completer.isCompleted) completer.complete();
               return;
             }
@@ -606,6 +619,105 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
       _timer?.cancel();
       editorMode = EditorMode.addInputNode;
     });
+  }
+
+  void _setAnimationDuration() {
+    final TextEditingController durationController = TextEditingController();
+    durationController.text = animationDurationMilliseconds.toString();
+
+    showDialog<void>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Configurar Velocidad de Animación'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Ingresa la duración en milisegundos:',
+                style: TextStyle(fontSize: 14),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: durationController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Milisegundos',
+                  border: OutlineInputBorder(),
+                  hintText: '1000',
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Valores más bajos = animación más rápida',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey,
+                  fontStyle: FontStyle.italic,
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Text('Cancelar'),
+            ),
+            TextButton(
+              onPressed: () {
+                int? newDuration = int.tryParse(durationController.text);
+
+                if (newDuration == null ||
+                    newDuration < 100 ||
+                    newDuration > 5000) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Ingresa un valor entre 100 y 5000 milisegundos',
+                      ),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                  return;
+                }
+
+                setState(() {
+                  animationDurationMilliseconds = newDuration;
+
+                  // Cancel any running timer and dispose the controller
+                  _timer?.cancel();
+                  _controller.dispose();
+
+                  // Update the AnimationController with new duration
+                  _controller = AnimationController(
+                    vsync: this,
+                    duration: Duration(
+                      milliseconds: animationDurationMilliseconds,
+                    ),
+                  );
+
+                  _controller.addListener(() {
+                    setState(() {});
+                  });
+                });
+
+                Navigator.of(context).pop();
+
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Velocidad actualizada: ${newDuration}ms'),
+                    backgroundColor: Colors.green,
+                  ),
+                );
+              },
+              child: const Text('Aplicar'),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   void _testPerceptron() {
